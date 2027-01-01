@@ -19,7 +19,10 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
     const { data, error } = await db()
       .from("posts")
       .select("*")
-      .or(`title.ilike.%${term}%,summary.ilike.%${term}%,body.ilike.%${term}%`)
+      .or(
+        `title.ilike.%${term}%,summary.ilike.%${term}%,body.ilike.%${term}%,` +
+          `title_en.ilike.%${term}%,summary_en.ilike.%${term}%,body_en.ilike.%${term}%`,
+      )
       .order("published_at", { ascending: false, nullsFirst: false })
       .limit(60);
     if (error) console.error("search failed", error.message);
