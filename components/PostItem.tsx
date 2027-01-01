@@ -15,8 +15,8 @@ export default function PostItem({ post, lang }: { post: Post; lang: "ar" | "en"
         {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : null}
       </span>
       <span className="text">
-        <h3>{post.title}</h3>
-        {post.summary ? <p>{post.summary}</p> : null}
+        <h3 dir="auto">{post.title}</h3>
+        {post.summary ? <p dir="auto">{post.summary}</p> : null}
         <span className="meta">
           {post.kind ? <span className="badge">{post.kind}</span> : null}
           <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>

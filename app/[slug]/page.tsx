@@ -31,7 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <main className="article">
       <a href="/" className="sourcelink">← {s.back}</a>
-      <h1>{post.title}</h1>
+      <h1 dir="auto">{post.title}</h1>
       <div className="meta">
         {post.kind ? <span className="badge">{post.kind}</span> : null}
         <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>
@@ -56,11 +56,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         />
       ) : null}
 
-      {post.summary ? <p className="body" style={{ opacity: 0.85 }}>{post.summary}</p> : null}
+      {post.summary ? <p className="body" dir="auto" style={{ opacity: 0.85 }}>{post.summary}</p> : null}
 
       <div className="body">
         {paragraphs.length ? (
-          paragraphs.map((p, i) => <p key={i}>{p}</p>)
+          paragraphs.map((p, i) => <p key={i} dir="auto">{p}</p>)
         ) : (
           <p>{post.summary ?? ""}</p>
         )}
