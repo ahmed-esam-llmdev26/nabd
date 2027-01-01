@@ -5,6 +5,7 @@ import { getPrefs } from "@/lib/prefs";
 import { fmtDate, t } from "@/lib/i18n";
 import { imgSrc } from "@/components/PostItem";
 import PromptBox from "@/components/PromptBox";
+import { rich } from "@/components/RichText";
 
 export const dynamic = "force-dynamic";
 
@@ -31,7 +32,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   return (
     <main className="article">
       <a href="/" className="sourcelink">← {s.back}</a>
-      <h1 dir="auto">{post.title}</h1>
+      <h1 dir="auto">{rich(post.title)}</h1>
       <div className="meta">
         {post.kind ? <span className="badge">{post.kind}</span> : null}
         <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>
@@ -56,11 +57,11 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         />
       ) : null}
 
-      {post.summary ? <p className="body" dir="auto" style={{ opacity: 0.85 }}>{post.summary}</p> : null}
+      {post.summary ? <p className="body" dir="auto" style={{ opacity: 0.85 }}>{rich(post.summary)}</p> : null}
 
       <div className="body">
         {paragraphs.length ? (
-          paragraphs.map((p, i) => <p key={i} dir="auto">{p}</p>)
+          paragraphs.map((p, i) => <p key={i} dir="auto">{rich(p)}</p>)
         ) : (
           <p>{post.summary ?? ""}</p>
         )}

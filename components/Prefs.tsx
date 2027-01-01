@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { IconMoon, IconSun } from "./Icons";
 
 type Props = { lang: "ar" | "en"; theme: "dark" | "light"; compact?: boolean };
 
@@ -9,12 +10,19 @@ export default function Prefs({ lang, theme, compact }: Props) {
   const nextLang = lang === "ar" ? "en" : "ar";
   const nextTheme = theme === "dark" ? "light" : "dark";
   const base = `/api/prefs?next=${encodeURIComponent(pathname)}`;
+  const themeLabel =
+    lang === "ar" ? (theme === "dark" ? "نهاري" : "ليلي") : theme === "dark" ? "Light" : "Dark";
 
   if (compact) {
     return (
-      <div className="seg" style={{ maxWidth: 220 }}>
-        <a href={`${base}&lang=${nextLang}`}>{lang === "ar" ? "EN" : "ع"}</a>
-        <a href={`${base}&theme=${nextTheme}`}>{theme === "dark" ? "☀" : "☾"}</a>
+      <div className="prefsmini">
+        <a className="prefpill" href={`${base}&lang=${nextLang}`} aria-label="language">
+          {lang === "ar" ? "EN" : "عربي"}
+        </a>
+        <a className="prefpill icon" href={`${base}&theme=${nextTheme}`} aria-label={themeLabel} title={themeLabel}>
+          {theme === "dark" ? <IconSun /> : <IconMoon />}
+          <span>{themeLabel}</span>
+        </a>
       </div>
     );
   }

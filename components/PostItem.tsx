@@ -1,5 +1,6 @@
 import type { Post } from "@/lib/types";
 import { fmtDate } from "@/lib/i18n";
+import { rich } from "./RichText";
 
 export function imgSrc(url: string | null): string | null {
   if (!url) return null;
@@ -15,14 +16,14 @@ export default function PostItem({ post, lang }: { post: Post; lang: "ar" | "en"
         {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : null}
       </span>
       <span className="text">
-        <h3 dir="auto">{post.title}</h3>
-        {post.summary ? <p dir="auto">{post.summary}</p> : null}
+        <h3 dir="auto">{rich(post.title)}</h3>
+        {post.summary ? <p dir="auto">{rich(post.summary)}</p> : null}
         <span className="meta">
           {post.kind ? <span className="badge">{post.kind}</span> : null}
           <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>
           {tags.length ? <span className="dot">·</span> : null}
           {tags.map((tag) => (
-            <span key={tag}>{tag}</span>
+            <span key={tag}>{rich(tag)}</span>
           ))}
         </span>
       </span>
