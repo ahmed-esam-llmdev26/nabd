@@ -87,7 +87,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
             className={"chip" + (sp.tag === t ? " on" : "")}
             href={sp.tag === t ? qs(sp, { tag: "", page: "" }) : qs(sp, { tag: t, page: "" })}
           >
-            #{t} ({n})
+            {t} ({n})
           </a>
         ))}
       </div>

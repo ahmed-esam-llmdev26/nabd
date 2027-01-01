@@ -36,7 +36,7 @@ export default async function TagsPage() {
         {tags.length ? (
           tags.map(([t, n]) => (
             <a className="chip" key={t} href={`/?tag=${encodeURIComponent(t)}`}>
-              #{t} ({n})
+              {t} ({n})
             </a>
           ))
         ) : (

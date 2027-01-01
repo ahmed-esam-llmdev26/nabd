@@ -31,7 +31,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
           {post.kind ? <span className="badge">{post.kind}</span> : null}
           <span>{fmtDate(post.published_at ?? post.created_at)}</span>
           {(post.tags ?? []).map((t) => (
-            <a className="tag" key={t} href={`/?tag=${encodeURIComponent(t)}`}>#{t}</a>
+            <a className="tag" key={t} href={`/?tag=${encodeURIComponent(t)}`}>{t}</a>
           ))}
         </div>
         {post.summary ? <p className="sub" style={{ marginTop: 14 }}>{post.summary}</p> : null}
