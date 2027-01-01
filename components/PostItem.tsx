@@ -4,7 +4,7 @@ import { rich } from "./RichText";
 
 export function imgSrc(url: string | null): string | null {
   if (!url) return null;
-  return `/api/img?u=${encodeURIComponent(url)}`;
+  return `/api/img?u=${encodeURIComponent(url)}&v=2`;
 }
 
 export default function PostItem({ post, lang }: { post: Post; lang: "ar" | "en" }) {
