@@ -9,7 +9,7 @@ export function imgSrc(url: string | null): string | null {
 
 export default function PostItem({ post, lang }: { post: Post; lang: "ar" | "en" }) {
   const img = imgSrc(post.image_url);
-  const tags = (post.tags ?? []).slice(0, 2);
+  const tags = (post.tags ?? []).slice(0, 1);
   return (
     <a className="item" href={`/${encodeURIComponent(post.slug)}`}>
       <span className="thumb">

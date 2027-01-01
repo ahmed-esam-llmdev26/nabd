@@ -1,6 +1,7 @@
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
 import PostItem from "@/components/PostItem";
+import BackToTop from "@/components/BackToTop";
 import { getPrefs } from "@/lib/prefs";
 import { t } from "@/lib/i18n";
 
@@ -74,7 +75,6 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
         {sp.tag ? <input type="hidden" name="tag" value={sp.tag} /> : null}
         {sp.kind ? <input type="hidden" name="kind" value={sp.kind} /> : null}
         <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder={s.searchPlaceholder} />
-        <button className="btn" type="submit">{s.search}</button>
       </form>
 
       <div className="chips">
@@ -120,6 +120,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
           {page < pages ? <a href={qs(sp, { page: String(page + 1) })}>{s.older} →</a> : <span />}
         </div>
       ) : null}
+      <BackToTop label={lang === "ar" ? "لفوق" : "Top"} />
     </main>
   );
 }

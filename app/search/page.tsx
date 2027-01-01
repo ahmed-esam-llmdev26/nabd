@@ -33,7 +33,6 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
       <form className="searchrow" action="/search" method="get">
         <input type="search" name="q" defaultValue={term} placeholder={s.searchPlaceholder} />
-        <button className="btn" type="submit">{s.search}</button>
       </form>
 
       {term && posts.length === 0 ? <div className="empty">{s.noResults}</div> : null}
