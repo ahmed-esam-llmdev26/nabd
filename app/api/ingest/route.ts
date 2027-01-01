@@ -15,6 +15,9 @@ type Incoming = {
   source_url?: string | null;
   tags?: string[] | string | null;
   published_at?: string | null;
+  image_url?: string | null;
+  prompt?: string | null;
+  prompt_en?: string | null;
 };
 
 function authorized(req: Request): boolean {
@@ -46,6 +49,9 @@ function normalize(input: Incoming) {
     source_url,
     tags,
     published_at: input.published_at ?? null,
+    image_url: input.image_url ?? null,
+    prompt: input.prompt ?? null,
+    prompt_en: input.prompt_en ?? null,
   };
 }
 

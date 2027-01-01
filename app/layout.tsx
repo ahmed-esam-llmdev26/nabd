@@ -1,35 +1,49 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { getPrefs } from "@/lib/prefs";
+import { t } from "@/lib/i18n";
+import Prefs from "@/components/Prefs";
+import Nav, { BottomNav } from "@/components/Nav";
 
 export const metadata: Metadata = {
   title: "نبض — فيد الذكاء الاصطناعي",
-  description: "نبض: فيد يومي بالموديلات والأدوات والمشاريع المفتوحة في الذكاء الاصطناعي.",
+  description: "نبض: فيد يومي بالموديلات والأدوات والمشاريع المفتوحة في الذكاء الاصطناعي، مع برومت جاهز لكل بوست.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0b0d12",
   width: "device-width",
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { lang, theme, dir } = await getPrefs();
+  const s = t(lang);
+  const labels = { feed: s.feed, tags: s.tags, search: s.search };
+
   return (
-    <html lang="ar" dir="rtl">
+    <html lang={lang} dir={dir} data-theme={theme}>
       <body>
-        <div className="wrap">
-          <header className="top">
+        <div className="shell">
+          <aside className="side">
             <a className="brand" href="/">
-              <span className="dot" />
-              نبض
+              <b>{s.brand}</b>
+              <span>{s.tagline}</span>
             </a>
-            <nav>
-              <a href="/tags">الوسوم</a>
-              <a href="/search">بحث</a>
-            </nav>
-          </header>
-          {children}
-          <footer>نبض — فيد الذكاء الاصطناعي العربي · {new Date().getFullYear()}</footer>
+            <Nav labels={labels} />
+            <Prefs lang={lang} theme={theme} />
+          </aside>
+          <div className="main">
+            <div className="topbar">
+              <a className="brand" href="/">
+                <b>{s.brand}</b>
+              </a>
+              <div className="spacer" />
+              <Prefs lang={lang} theme={theme} compact />
+            </div>
+            <div className="content">{children}</div>
+          </div>
         </div>
+        <BottomNav labels={labels} />
       </body>
     </html>
   );

@@ -1,11 +1,12 @@
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
-import PostCard from "@/components/PostCard";
+import PostItem from "@/components/PostItem";
+import { getPrefs } from "@/lib/prefs";
+import { t } from "@/lib/i18n";
 
 export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 20;
-
 type SP = { tag?: string; kind?: string; q?: string; page?: string };
 
 async function getPosts(sp: SP) {
@@ -17,11 +18,9 @@ async function getPosts(sp: SP) {
     .order("published_at", { ascending: false, nullsFirst: false })
     .order("created_at", { ascending: false })
     .range(from, from + PAGE_SIZE - 1);
-
   if (sp.tag) q = q.contains("tags", [sp.tag]);
   if (sp.kind) q = q.eq("kind", sp.kind);
   if (sp.q) q = q.or(`title.ilike.%${sp.q}%,summary.ilike.%${sp.q}%,body.ilike.%${sp.q}%`);
-
   const { data, count, error } = await q;
   if (error) {
     console.error("posts query failed", error.message);
@@ -35,12 +34,13 @@ async function getFacets() {
   const tagCount = new Map<string, number>();
   const kindCount = new Map<string, number>();
   for (const row of (data ?? []) as { tags: string[] | null; kind: string | null }[]) {
-    for (const t of row.tags ?? []) tagCount.set(t, (tagCount.get(t) ?? 0) + 1);
+    for (const tg of row.tags ?? []) tagCount.set(tg, (tagCount.get(tg) ?? 0) + 1);
     if (row.kind) kindCount.set(row.kind, (kindCount.get(row.kind) ?? 0) + 1);
   }
-  const tags = [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 12);
-  const kinds = [...kindCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
-  return { tags, kinds };
+  return {
+    tags: [...tagCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 10),
+    kinds: [...kindCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6),
+  };
 }
 
 function qs(base: SP, patch: SP) {
@@ -53,60 +53,71 @@ function qs(base: SP, patch: SP) {
 
 export default async function Home({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const [{ posts, count, page }, { tags, kinds }] = await Promise.all([getPosts(sp), getFacets()]);
+  const [{ lang }, { posts, count, page }, { tags, kinds }] = await Promise.all([
+    getPrefs(),
+    getPosts(sp),
+    getFacets(),
+  ]);
+  const s = t(lang);
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
 
   return (
     <main>
-      <h1>نبض</h1>
-      <p className="sub">
-        فيد الذكاء الاصطناعي: موديلات، أدوات، ومشاريع مفتوحة — {count} بوست
-      </p>
+      <div className="pagehead">
+        <h1>{s.feed}</h1>
+        <p>
+          {count} {s.posts} · {s.tagline}
+        </p>
+      </div>
 
-      <form className="searchbar" action="/" method="get">
+      <form className="searchrow" action="/" method="get">
         {sp.tag ? <input type="hidden" name="tag" value={sp.tag} /> : null}
         {sp.kind ? <input type="hidden" name="kind" value={sp.kind} /> : null}
-        <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder="دوّر في الفيد..." />
-        <button type="submit">بحث</button>
+        <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder={s.searchPlaceholder} />
+        <button className="btn" type="submit">{s.search}</button>
       </form>
 
-      <div className="filters">
-        <a className={"chip" + (!sp.tag && !sp.kind ? " on" : "")} href={qs(sp, { tag: "", kind: "", page: "" })}>الكل</a>
+      <div className="chips">
+        <a className={"chip" + (!sp.tag && !sp.kind ? " on" : "")} href={qs(sp, { tag: "", kind: "", page: "" })}>
+          {s.all}
+        </a>
         {kinds.map(([k, n]) => (
           <a
             key={k}
             className={"chip" + (sp.kind === k ? " on" : "")}
             href={sp.kind === k ? qs(sp, { kind: "", page: "" }) : qs(sp, { kind: k, page: "" })}
           >
-            {k} ({n})
+            {k} {n}
           </a>
         ))}
-        {tags.map(([t, n]) => (
+        {tags.map(([tg, n]) => (
           <a
-            key={t}
-            className={"chip" + (sp.tag === t ? " on" : "")}
-            href={sp.tag === t ? qs(sp, { tag: "", page: "" }) : qs(sp, { tag: t, page: "" })}
+            key={tg}
+            className={"chip" + (sp.tag === tg ? " on" : "")}
+            href={sp.tag === tg ? qs(sp, { tag: "", page: "" }) : qs(sp, { tag: tg, page: "" })}
           >
-            {t} ({n})
+            {tg} {n}
           </a>
         ))}
       </div>
 
       {posts.length === 0 ? (
-        <div className="empty">مفيش بوستات هنا لسه.</div>
+        <div className="empty">{s.noPosts}</div>
       ) : (
-        <div className="cards">
+        <div className="feed">
           {posts.map((p) => (
-            <PostCard key={p.id} post={p} />
+            <PostItem key={p.id} post={p} lang={lang} />
           ))}
         </div>
       )}
 
       {pages > 1 ? (
         <div className="pager">
-          {page > 1 ? <a href={qs(sp, { page: String(page - 1) })}>→ أقدم</a> : <span />}
-          <span>{page} / {pages}</span>
-          {page < pages ? <a href={qs(sp, { page: String(page + 1) })}>أحدث ←</a> : <span />}
+          {page > 1 ? <a href={qs(sp, { page: String(page - 1) })}>← {s.newer}</a> : <span />}
+          <span>
+            {s.page} {page} / {pages}
+          </span>
+          {page < pages ? <a href={qs(sp, { page: String(page + 1) })}>{s.older} →</a> : <span />}
         </div>
       ) : null}
     </main>

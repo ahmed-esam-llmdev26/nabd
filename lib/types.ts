@@ -11,4 +11,7 @@ export type Post = {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  image_url: string | null;
+  prompt: string | null;
+  prompt_en: string | null;
 };

@@ -1,7 +1,10 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
-import { fmtDate } from "@/components/PostCard";
+import { getPrefs } from "@/lib/prefs";
+import { fmtDate, t } from "@/lib/i18n";
+import { imgSrc } from "@/components/PostItem";
+import PromptBox from "@/components/PromptBox";
 
 export const dynamic = "force-dynamic";
 
@@ -16,34 +19,60 @@ async function getPost(slug: string): Promise<Post | null> {
 
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = await getPost(decodeURIComponent(slug));
+  const [{ lang }, post] = await Promise.all([getPrefs(), getPost(decodeURIComponent(slug))]);
   if (!post) notFound();
+  const s = t(lang);
 
   const body = post.body ?? "";
   const paragraphs = body.split(/\n{2,}/).filter((p) => p.trim().length > 0);
+  const img = imgSrc(post.image_url);
+  const promptText = (lang === "en" ? post.prompt_en : post.prompt) ?? post.prompt_en ?? post.prompt ?? "";
 
   return (
-    <main>
-      <a href="/" className="sub">→ رجوع للفيد</a>
-      <article className="article">
-        <h1>{post.title}</h1>
-        <div className="meta">
-          {post.kind ? <span className="badge">{post.kind}</span> : null}
-          <span>{fmtDate(post.published_at ?? post.created_at)}</span>
-          {(post.tags ?? []).map((t) => (
-            <a className="tag" key={t} href={`/?tag=${encodeURIComponent(t)}`}>{t}</a>
-          ))}
+    <main className="article">
+      <a href="/" className="sourcelink">← {s.back}</a>
+      <h1>{post.title}</h1>
+      <div className="meta">
+        {post.kind ? <span className="badge">{post.kind}</span> : null}
+        <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>
+        {(post.tags ?? []).slice(0, 3).map((tag) => (
+          <a key={tag} href={`/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
+        ))}
+      </div>
+
+      {img ? (
+        <div className="hero">
+          <img src={img} alt="" decoding="async" />
         </div>
-        {post.summary ? <p className="sub" style={{ marginTop: 14 }}>{post.summary}</p> : null}
-        <div className="body">
-          {paragraphs.length ? paragraphs.map((p, i) => <p key={i}>{p}</p>) : <p>{post.summary ?? ""}</p>}
-        </div>
-        {post.source_url ? (
-          <a className="src" href={post.source_url} target="_blank" rel="noreferrer noopener">
-            المصدر الأصلي ↗
+      ) : null}
+
+      {promptText ? (
+        <PromptBox
+          text={promptText}
+          title={s.promptTitle}
+          hint={s.promptHint}
+          copyLabel={s.copy}
+          copiedLabel={s.copied}
+        />
+      ) : null}
+
+      {post.summary ? <p className="body" style={{ opacity: 0.85 }}>{post.summary}</p> : null}
+
+      <div className="body">
+        {paragraphs.length ? (
+          paragraphs.map((p, i) => <p key={i}>{p}</p>)
+        ) : (
+          <p>{post.summary ?? ""}</p>
+        )}
+      </div>
+
+      {post.source_url ? (
+        <p style={{ marginTop: 26 }}>
+          <a className="sourcelink" href={post.source_url} target="_blank" rel="noreferrer noopener">
+            {s.openSource} ↗
           </a>
-        ) : null}
-      </article>
+        </p>
+      ) : null}
     </main>
   );
 }
