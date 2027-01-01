@@ -41,7 +41,7 @@ export default function PromptBox({
           {copied ? copiedLabel : copyLabel}
         </button>
       </header>
-      <pre>{text}</pre>
+      <pre dir="auto">{text}</pre>
     </div>
   );
 }
