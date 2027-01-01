@@ -2,10 +2,13 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
 import { getPrefs } from "@/lib/prefs";
-import { fmtDate, t } from "@/lib/i18n";
-import { imgSrc } from "@/components/PostItem";
-import PromptBox from "@/components/PromptBox";
-import { rich } from "@/components/RichText";
+import { t } from "@/lib/i18n";
+import { content, facts, paragraphs } from "@/lib/content";
+import { imgSrc } from "@/components/PostCard";
+import MetaRow from "@/components/MetaRow";
+import FactsRow from "@/components/FactsRow";
+import PromptBlock from "@/components/PromptBlock";
+import RichText from "@/components/RichText";
 
 export const dynamic = "force-dynamic";
 
@@ -23,23 +26,19 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const [{ lang }, post] = await Promise.all([getPrefs(), getPost(decodeURIComponent(slug))]);
   if (!post) notFound();
   const s = t(lang);
-
-  const body = post.body ?? "";
-  const paragraphs = body.split(/\n{2,}/).filter((p) => p.trim().length > 0);
+  const c = content(post, lang);
+  const blocks = paragraphs(c.body);
   const img = imgSrc(post.image_url);
-  const promptText = (lang === "en" ? post.prompt_en : post.prompt) ?? post.prompt_en ?? post.prompt ?? "";
 
   return (
-    <main className="article">
-      <a href="/" className="sourcelink">← {s.back}</a>
-      <h1 dir="auto">{rich(post.title)}</h1>
-      <div className="meta">
-        {post.kind ? <span className="badge">{post.kind}</span> : null}
-        <span>{fmtDate(post.published_at ?? post.created_at, lang)}</span>
-        {(post.tags ?? []).slice(0, 3).map((tag) => (
-          <a key={tag} href={`/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-        ))}
-      </div>
+    <article className="article">
+      <a href="/" className="sourcelink">
+        ← {s.back}
+      </a>
+      <h1 dir="auto">
+        <RichText text={c.title} />
+      </h1>
+      <MetaRow post={post} lang={lang} variant="full" tags={3} />
 
       {img ? (
         <div className="hero">
@@ -47,33 +46,42 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         </div>
       ) : null}
 
-      {promptText ? (
-        <PromptBox
-          text={promptText}
+      <FactsRow items={facts(post, lang)} />
+
+      {c.summary ? (
+        <p className="lede" dir="auto">
+          <RichText text={c.summary} />
+        </p>
+      ) : null}
+
+      {blocks.length ? (
+        <div className="body">
+          {blocks.map((block, i) => (
+            <p key={i} dir="auto">
+              <RichText text={block} />
+            </p>
+          ))}
+        </div>
+      ) : null}
+
+      {c.prompt ? (
+        <PromptBlock
+          text={c.prompt}
           title={s.promptTitle}
           hint={s.promptHint}
           copyLabel={s.copy}
           copiedLabel={s.copied}
+          dir={lang === "ar" ? "rtl" : "ltr"}
         />
       ) : null}
 
-      {post.summary ? <p className="body" dir="auto" style={{ opacity: 0.85 }}>{rich(post.summary)}</p> : null}
-
-      <div className="body">
-        {paragraphs.length ? (
-          paragraphs.map((p, i) => <p key={i} dir="auto">{rich(p)}</p>)
-        ) : (
-          <p>{post.summary ?? ""}</p>
-        )}
-      </div>
-
       {post.source_url ? (
-        <p style={{ marginTop: 26 }}>
+        <p className="sourcerow">
           <a className="sourcelink" href={post.source_url} target="_blank" rel="noreferrer noopener">
             {s.openSource} ↗
           </a>
         </p>
       ) : null}
-    </main>
+    </article>
   );
 }

@@ -1,6 +1,8 @@
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
-import PostItem from "@/components/PostItem";
+import PostCard from "@/components/PostCard";
+import PageHeader from "@/components/PageHeader";
+import SearchField from "@/components/SearchField";
 import { getPrefs } from "@/lib/prefs";
 import { t } from "@/lib/i18n";
 
@@ -26,20 +28,18 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
 
   return (
     <main>
-      <div className="pagehead">
-        <h1>{s.search}</h1>
-        <p>{term ? `${posts.length} ${s.resultsFor} «${term}»` : s.typeHere}</p>
-      </div>
-
-      <form className="searchrow" action="/search" method="get">
-        <input type="search" name="q" defaultValue={term} placeholder={s.searchPlaceholder} />
-      </form>
+      <PageHeader
+        title={s.search}
+        meta={term ? `${posts.length} ${s.resultsFor} «${term}»` : s.typeHere}
+      >
+        <SearchField action="/search" defaultValue={term} placeholder={s.searchPlaceholder} />
+      </PageHeader>
 
       {term && posts.length === 0 ? <div className="empty">{s.noResults}</div> : null}
 
       <div className="feed">
-        {posts.map((p) => (
-          <PostItem key={p.id} post={p} lang={lang} />
+        {posts.map((post) => (
+          <PostCard key={post.id} post={post} lang={lang} />
         ))}
       </div>
     </main>

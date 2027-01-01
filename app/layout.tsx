@@ -3,7 +3,8 @@ import "./globals.css";
 import { getPrefs } from "@/lib/prefs";
 import { t } from "@/lib/i18n";
 import Prefs from "@/components/Prefs";
-import Nav, { BottomNav } from "@/components/Nav";
+import { BottomNav } from "@/components/Nav";
+import Sidebar from "@/components/Sidebar";
 import { db } from "@/lib/supabase";
 
 export const metadata: Metadata = {
@@ -21,9 +22,12 @@ async function topTags(): Promise<string[]> {
     const { data } = await db().from("posts").select("tags").limit(2000);
     const count = new Map<string, number>();
     for (const row of (data ?? []) as { tags: string[] | null }[]) {
-      for (const t of row.tags ?? []) count.set(t, (count.get(t) ?? 0) + 1);
+      for (const tag of row.tags ?? []) count.set(tag, (count.get(tag) ?? 0) + 1);
     }
-    return [...count.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t]) => t);
+    return [...count.entries()]
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([tag]) => tag);
   } catch {
     return [];
   }
@@ -38,24 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={dir} data-theme={theme}>
       <body>
         <div className="shell">
-          <aside className="side">
-            <a className="brand" href="/">
-              <b>{s.brand}</b>
-              <span>{s.tagline}</span>
-            </a>
-            <Nav labels={labels} />
-            {tags.length ? (
-              <div className="sidetags">
-                <span className="sidetags-label">{lang === "ar" ? "أكثر الوسوم" : "Top tags"}</span>
-                <div className="sidetags-list">
-                  {tags.map((tg) => (
-                    <a key={tg} href={`/?tag=${encodeURIComponent(tg)}`}>{tg}</a>
-                  ))}
-                </div>
-              </div>
-            ) : null}
-            <Prefs lang={lang} theme={theme} />
-          </aside>
+          <Sidebar lang={lang} theme={theme} tags={tags} />
           <div className="main">
             <div className="topbar">
               <a className="brand" href="/">

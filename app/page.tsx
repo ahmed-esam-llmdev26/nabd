@@ -1,6 +1,10 @@
 import { db } from "@/lib/supabase";
 import type { Post } from "@/lib/types";
-import PostItem from "@/components/PostItem";
+import PostCard from "@/components/PostCard";
+import PageHeader from "@/components/PageHeader";
+import SearchField from "@/components/SearchField";
+import TagChip from "@/components/TagChip";
+import Pagination from "@/components/Pagination";
 import BackToTop from "@/components/BackToTop";
 import { getPrefs } from "@/lib/prefs";
 import { t } from "@/lib/i18n";
@@ -35,7 +39,7 @@ async function getFacets() {
   const tagCount = new Map<string, number>();
   const kindCount = new Map<string, number>();
   for (const row of (data ?? []) as { tags: string[] | null; kind: string | null }[]) {
-    for (const tg of row.tags ?? []) tagCount.set(tg, (tagCount.get(tg) ?? 0) + 1);
+    for (const tag of row.tags ?? []) tagCount.set(tag, (tagCount.get(tag) ?? 0) + 1);
     if (row.kind) kindCount.set(row.kind, (kindCount.get(row.kind) ?? 0) + 1);
   }
   return {
@@ -61,66 +65,59 @@ export default async function Home({ searchParams }: { searchParams: Promise<SP>
   ]);
   const s = t(lang);
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const filtering = Boolean(sp.tag || sp.kind || sp.q);
 
   return (
     <main>
-      <div className="pagehead">
-        <h1>{s.feed}</h1>
-        <p>
-          {count} {s.posts} · {s.tagline}
-        </p>
-      </div>
-
-      <form className="searchrow" action="/" method="get">
-        {sp.tag ? <input type="hidden" name="tag" value={sp.tag} /> : null}
-        {sp.kind ? <input type="hidden" name="kind" value={sp.kind} /> : null}
-        <input type="search" name="q" defaultValue={sp.q ?? ""} placeholder={s.searchPlaceholder} />
-      </form>
-
-      <div className="chips">
-        <a className={"chip" + (!sp.tag && !sp.kind ? " on" : "")} href={qs(sp, { tag: "", kind: "", page: "" })}>
-          {s.all}
-        </a>
-        {kinds.map(([k, n]) => (
-          <a
-            key={k}
-            className={"chip" + (sp.kind === k ? " on" : "")}
-            href={sp.kind === k ? qs(sp, { kind: "", page: "" }) : qs(sp, { kind: k, page: "" })}
-          >
-            {k} {n}
-          </a>
-        ))}
-        {tags.map(([tg, n]) => (
-          <a
-            key={tg}
-            className={"chip" + (sp.tag === tg ? " on" : "")}
-            href={sp.tag === tg ? qs(sp, { tag: "", page: "" }) : qs(sp, { tag: tg, page: "" })}
-          >
-            {tg} {n}
-          </a>
-        ))}
-      </div>
+      <PageHeader title={s.feed} meta={`${count} ${s.posts} · ${s.tagline}`}>
+        <SearchField placeholder={s.searchPlaceholder} defaultValue={sp.q} keep={[
+          { name: "tag", value: sp.tag },
+          { name: "kind", value: sp.kind },
+        ]} />
+        <div className="chips">
+          <TagChip href={qs(sp, { tag: "", kind: "", page: "" })} active={!filtering}>
+            {s.all}
+          </TagChip>
+          {kinds.map(([kind, n]) => (
+            <TagChip
+              key={kind}
+              href={sp.kind === kind ? qs(sp, { kind: "", page: "" }) : qs(sp, { kind, page: "" })}
+              active={sp.kind === kind}
+              count={n}
+            >
+              {kind}
+            </TagChip>
+          ))}
+          {tags.map(([tag, n]) => (
+            <TagChip
+              key={tag}
+              href={sp.tag === tag ? qs(sp, { tag: "", page: "" }) : qs(sp, { tag, page: "" })}
+              active={sp.tag === tag}
+              count={n}
+            >
+              {tag}
+            </TagChip>
+          ))}
+        </div>
+      </PageHeader>
 
       {posts.length === 0 ? (
         <div className="empty">{s.noPosts}</div>
       ) : (
         <div className="feed">
-          {posts.map((p) => (
-            <PostItem key={p.id} post={p} lang={lang} />
+          {posts.map((post) => (
+            <PostCard key={post.id} post={post} lang={lang} />
           ))}
         </div>
       )}
 
-      {pages > 1 ? (
-        <div className="pager">
-          {page > 1 ? <a href={qs(sp, { page: String(page - 1) })}>← {s.newer}</a> : <span />}
-          <span>
-            {s.page} {page} / {pages}
-          </span>
-          {page < pages ? <a href={qs(sp, { page: String(page + 1) })}>{s.older} →</a> : <span />}
-        </div>
-      ) : null}
-      <BackToTop label={lang === "ar" ? "لفوق" : "Top"} />
+      <Pagination
+        page={page}
+        pages={pages}
+        hrefFor={(target) => qs(sp, { page: String(target) })}
+        labels={{ newer: s.newer, older: s.older, page: s.page, of: s.of }}
+      />
+      <BackToTop label={s.top} />
     </main>
   );
 }

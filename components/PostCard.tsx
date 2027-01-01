@@ -1,25 +1,33 @@
-import type { Post } from "@/lib/types";
+import type { Lang, Post } from "@/lib/types";
+import { content } from "@/lib/content";
+import RichText from "./RichText";
+import MetaRow from "./MetaRow";
 
-export function fmtDate(v: string | null) {
-  if (!v) return "";
-  const d = new Date(v);
-  if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("ar-EG", { year: "numeric", month: "long", day: "numeric" });
+export function imgSrc(url: string | null): string | null {
+  if (!url) return null;
+  return `/api/img?u=${encodeURIComponent(url)}&v=2`;
 }
 
-export default function PostCard({ post }: { post: Post }) {
-  const tags = (post.tags ?? []).slice(0, 4);
+/* Feed card: image, title (2 lines), one-line summary, meta row. */
+export default function PostCard({ post, lang }: { post: Post; lang: Lang }) {
+  const c = content(post, lang);
+  const img = imgSrc(post.image_url);
   return (
-    <a className="card" href={`/${post.slug}`}>
-      <h3>{post.title}</h3>
-      {post.summary ? <p>{post.summary}</p> : null}
-      <div className="meta">
-        {post.kind ? <span className="badge">{post.kind}</span> : null}
-        <span>{fmtDate(post.published_at ?? post.created_at)}</span>
-        {tags.map((t) => (
-          <span className="tag" key={t}>#{t}</span>
-        ))}
-      </div>
+    <a className="item" href={`/${encodeURIComponent(post.slug)}`}>
+      <span className="thumb">
+        {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : null}
+      </span>
+      <span className="text">
+        <h3 dir="auto">
+          <RichText text={c.title} />
+        </h3>
+        {c.summary ? (
+          <p dir="auto">
+            <RichText text={c.summary} />
+          </p>
+        ) : null}
+        <MetaRow post={post} lang={lang} variant="card" tags={1} />
+      </span>
     </a>
   );
 }

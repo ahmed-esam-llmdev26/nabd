@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 
-export default function PromptBox({
+/* Prompt block: header row with title, hint and a copy control; mono body. */
+export default function PromptBlock({
   text,
   title,
   hint,
   copyLabel,
   copiedLabel,
+  dir,
 }: {
   text: string;
   title: string;
   hint: string;
   copyLabel: string;
   copiedLabel: string;
+  dir?: "rtl" | "ltr";
 }) {
   const [copied, setCopied] = useState(false);
 
@@ -21,27 +24,27 @@ export default function PromptBox({
     try {
       await navigator.clipboard.writeText(text);
     } catch {
-      const ta = document.createElement("textarea");
-      ta.value = text;
-      document.body.appendChild(ta);
-      ta.select();
+      const area = document.createElement("textarea");
+      area.value = text;
+      document.body.appendChild(area);
+      area.select();
       document.execCommand("copy");
-      document.body.removeChild(ta);
+      document.body.removeChild(area);
     }
     setCopied(true);
     setTimeout(() => setCopied(false), 1800);
   }
 
   return (
-    <div className="promptbox">
+    <section className="promptbox">
       <header>
         <b>{title}</b>
         <span>{hint}</span>
-        <button type="button" onClick={copy}>
+        <button type="button" onClick={copy} aria-live="polite">
           {copied ? copiedLabel : copyLabel}
         </button>
       </header>
-      <pre dir="auto">{text}</pre>
-    </div>
+      <pre dir={dir ?? "ltr"}>{text}</pre>
+    </section>
   );
 }
