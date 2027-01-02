@@ -5,7 +5,7 @@ import MetaRow from "./MetaRow";
 
 /* Stored cover when there is one, otherwise a card rendered from the post itself. */
 export function imgSrc(url: string | null, slug: string): string {
-  if (!url) return `/api/cover?slug=${encodeURIComponent(slug)}`;
+  if (!url) return `/api/cover?slug=${encodeURIComponent(slug)}&v=1`;
   return `/api/img?u=${encodeURIComponent(url)}&v=3`;
 }
 

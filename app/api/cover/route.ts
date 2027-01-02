@@ -65,7 +65,7 @@ export async function GET(req: Request) {
   const title = (data?.title as string | null) ?? slug;
   const kind = ((data?.kind as string | null) ?? "").trim();
   const tags = ((data?.tags as string[] | null) ?? []).slice(0, 3);
-  const meta = [kind, ...tags].filter(Boolean).join(" · ");
+  const meta = [kind, ...tags.filter((t) => t !== kind)].filter(Boolean).join(" · ");
 
   const size = 40;
   const lines = wrap(title, size, W - 140, 3);
@@ -103,7 +103,7 @@ export async function GET(req: Request) {
   return new Response(svg, {
     headers: {
       "content-type": "image/svg+xml; charset=utf-8",
-      "cache-control": "public, max-age=86400",
+      "cache-control": "public, max-age=300, stale-while-revalidate=600",
     },
   });
 }
