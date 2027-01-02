@@ -74,13 +74,13 @@ export async function GET(req: Request) {
   const titleLines = lines
     .map(
       (line, i) =>
-        `<text x="${W - 40}" y="${startY + i * 56}" text-anchor="end" direction="rtl" ` +
+        `<text x="${W - 40}" y="${startY + i * 56}" text-anchor="start" direction="rtl" ` +
         `font-size="${size}" font-weight="700" fill="#eef1f7">${esc(line)}</text>`,
     )
     .join("");
 
   const metaLine = meta
-    ? `<text x="${W - 40}" y="${H - 62}" text-anchor="end" direction="rtl" ` +
+    ? `<text x="${W - 40}" y="${H - 62}" text-anchor="start" direction="rtl" ` +
       `font-size="22" font-weight="500" fill="#9aa3b5">${esc(meta)}</text>`
     : "";
 
