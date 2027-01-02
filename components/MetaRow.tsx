@@ -20,9 +20,14 @@ export default function MetaRow({
 }) {
   const list = (post.tags ?? []).slice(0, tags);
   const linkTags = variant === "full";
+  /* The type badge is dropped when the kind is already one of the tags shown,
+     so the row never prints the same word twice. */
+  const kind = (post.kind ?? "").trim();
+  const kindIsTag =
+    kind !== "" && list.some((tag) => tag.trim().toLowerCase() === kind.toLowerCase());
   return (
     <div className={"meta meta-" + variant}>
-      {post.kind ? <span className="badge">{post.kind}</span> : null}
+      {kind && !kindIsTag ? <span className="badge">{kind}</span> : null}
       <span className="meta-date">{fmtDate(post.published_at ?? post.created_at, lang)}</span>
       {list.map((tag) => (
         <TagChip key={tag} href={linkTags ? `/?tag=${encodeURIComponent(tag)}` : undefined}>
