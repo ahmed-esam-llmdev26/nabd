@@ -5,7 +5,7 @@ import MetaRow from "./MetaRow";
 
 export function imgSrc(url: string | null): string | null {
   if (!url) return null;
-  return `/api/img?u=${encodeURIComponent(url)}&v=2`;
+  return `/api/img?u=${encodeURIComponent(url)}&v=3`;
 }
 
 /* Feed card: image, title (2 lines), one-line summary, meta row. */
