@@ -5,12 +5,44 @@ import { t } from "@/lib/i18n";
 import Prefs from "@/components/Prefs";
 import { BottomNav } from "@/components/Nav";
 import Sidebar from "@/components/Sidebar";
+import Brand from "@/components/Brand";
 import { db } from "@/lib/supabase";
 
-export const metadata: Metadata = {
-  title: "نبض — فيد الذكاء الاصطناعي",
-  description: "نبض: فيد يومي بالموديلات والأدوات والمشاريع المفتوحة في الذكاء الاصطناعي، مع برومت جاهز لكل بوست.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const [{ lang }] = await Promise.all([getPrefs()]);
+  const s = t(lang);
+  return {
+    title: s.metaTitle,
+    description: s.metaDescription,
+    applicationName: s.brand,
+    icons: {
+      icon: [
+        {
+          url: "/brand/favicon-32.png",
+          sizes: "32x32",
+          type: "image/png",
+          media: "(prefers-color-scheme: dark)",
+        },
+        {
+          url: "/brand/favicon-32-light.png",
+          sizes: "32x32",
+          type: "image/png",
+          media: "(prefers-color-scheme: light)",
+        },
+        { url: "/brand/favicon-128.png", sizes: "128x128", type: "image/png" },
+        { url: "/brand/favicon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      shortcut: ["/brand/favicon-32.png"],
+      apple: [{ url: "/brand/apple-touch-icon-180.png", sizes: "180x180", type: "image/png" }],
+    },
+    openGraph: {
+      title: s.metaTitle,
+      description: s.metaDescription,
+      siteName: s.brand,
+      type: "website",
+    },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -45,13 +77,18 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <Sidebar lang={lang} theme={theme} tags={tags} />
           <div className="main">
             <div className="topbar">
-              <a className="brand" href="/">
-                <b>{s.brand}</b>
+              <a className="brand" href="/" aria-label={s.brand}>
+                <Brand lang={lang} theme={theme} variant="mark" alt={s.brand} />
               </a>
               <div className="spacer" />
               <Prefs lang={lang} theme={theme} compact />
             </div>
             <div className="content">{children}</div>
+            <footer className="credit">
+              <span>{s.credit}</span>
+              <span aria-hidden="true">·</span>
+              <span className="credit-note">{s.formerly}</span>
+            </footer>
           </div>
         </div>
         <BottomNav labels={labels} />

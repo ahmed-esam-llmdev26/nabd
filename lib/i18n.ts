@@ -1,7 +1,12 @@
 export const S = {
   ar: {
-    brand: "نبض",
+    brand: "مرصد",
     tagline: "فيد الذكاء الاصطناعي",
+    metaTitle: "مرصد — فيد الذكاء الاصطناعي",
+    metaDescription:
+      "مرصد: فيد يومي بالموديلات والأدوات والمشاريع المفتوحة في الذكاء الاصطناعي، مع برومت جاهز لكل بوست.",
+    credit: "أحمد عصام",
+    formerly: "كان «نبض»، وصار «مرصد».",
     feed: "الفيد",
     tags: "الوسوم",
     search: "بحث",
@@ -40,8 +45,13 @@ export const S = {
     top: "لفوق",
   },
   en: {
-    brand: "Nabd",
+    brand: "Marsad",
     tagline: "AI feed",
+    metaTitle: "Marsad — AI feed",
+    metaDescription:
+      "Marsad: a daily feed of open models, tools and projects in AI, with a ready prompt on every post.",
+    credit: "Ahmed Esam",
+    formerly: "Formerly Nabd, now Marsad.",
     feed: "Feed",
     tags: "Tags",
     search: "Search",

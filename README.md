@@ -1,4 +1,4 @@
-# نبض — Nabd AI feed
+# مرصد — Marsad AI feed
 
 Arabic-first AI feed. Next.js 15 (App Router, TypeScript) + Supabase Postgres, RTL/LTR, dark/light, laptop grid + mobile bottom-nav layout.
 

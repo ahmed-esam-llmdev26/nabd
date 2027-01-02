@@ -2,6 +2,7 @@ import type { Lang } from "@/lib/types";
 import { t } from "@/lib/i18n";
 import Nav from "./Nav";
 import Prefs from "./Prefs";
+import Brand from "./Brand";
 import TagChip from "./TagChip";
 
 /* Desktop sidebar: brand, primary nav, top tags, preferences. */
@@ -17,8 +18,8 @@ export default function Sidebar({
   const s = t(lang);
   return (
     <aside className="side">
-      <a className="brand" href="/">
-        <b>{s.brand}</b>
+      <a className="brand" href="/" aria-label={s.brand}>
+        <Brand lang={lang} theme={theme} variant="wordmark" alt={s.brand} />
         <span>{s.tagline}</span>
       </a>
       <Nav labels={{ feed: s.feed, tags: s.tags, search: s.search }} />
