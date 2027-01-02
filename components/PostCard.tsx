@@ -3,19 +3,20 @@ import { content } from "@/lib/content";
 import RichText from "./RichText";
 import MetaRow from "./MetaRow";
 
-export function imgSrc(url: string | null): string | null {
-  if (!url) return null;
+/* Stored cover when there is one, otherwise a card rendered from the post itself. */
+export function imgSrc(url: string | null, slug: string): string {
+  if (!url) return `/api/cover?slug=${encodeURIComponent(slug)}`;
   return `/api/img?u=${encodeURIComponent(url)}&v=3`;
 }
 
 /* Feed card: image, title (2 lines), one-line summary, meta row. */
 export default function PostCard({ post, lang }: { post: Post; lang: Lang }) {
   const c = content(post, lang);
-  const img = imgSrc(post.image_url);
+  const img = imgSrc(post.image_url, post.slug);
   return (
     <a className="item" href={`/${encodeURIComponent(post.slug)}`}>
       <span className="thumb">
-        {img ? <img src={img} alt="" loading="lazy" decoding="async" /> : null}
+        <img src={img} alt="" loading="lazy" decoding="async" />
       </span>
       <span className="text">
         <h3 dir="auto">

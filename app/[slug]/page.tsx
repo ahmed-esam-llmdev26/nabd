@@ -28,7 +28,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const s = t(lang);
   const c = content(post, lang);
   const blocks = paragraphs(c.body);
-  const img = imgSrc(post.image_url);
+  const img = imgSrc(post.image_url, post.slug);
 
   return (
     <article className="article">
@@ -40,11 +40,9 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       </h1>
       <MetaRow post={post} lang={lang} variant="full" tags={3} />
 
-      {img ? (
-        <div className="hero">
-          <img src={img} alt="" decoding="async" />
-        </div>
-      ) : null}
+      <div className="hero">
+        <img src={img} alt="" decoding="async" />
+      </div>
 
       <FactsRow items={facts(post, lang)} />
 
