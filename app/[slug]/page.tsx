@@ -28,7 +28,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
   const s = t(lang);
   const c = content(post, lang);
   const blocks = paragraphs(c.body);
-  const img = imgSrc(post.image_url, post.slug);
+  const img = imgSrc(post.image_url, post.slug, lang);
 
   return (
     <article className="article">

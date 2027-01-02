@@ -4,15 +4,15 @@ import RichText from "./RichText";
 import MetaRow from "./MetaRow";
 
 /* Stored cover when there is one, otherwise a card rendered from the post itself. */
-export function imgSrc(url: string | null, slug: string): string {
-  if (!url) return `/api/cover?slug=${encodeURIComponent(slug)}&v=1`;
+export function imgSrc(url: string | null, slug: string, lang: Lang): string {
+  if (!url) return `/api/cover?slug=${encodeURIComponent(slug)}&lang=${lang}&v=1`;
   return `/api/img?u=${encodeURIComponent(url)}&v=3`;
 }
 
 /* Feed card: image, title (2 lines), one-line summary, meta row. */
 export default function PostCard({ post, lang }: { post: Post; lang: Lang }) {
   const c = content(post, lang);
-  const img = imgSrc(post.image_url, post.slug);
+  const img = imgSrc(post.image_url, post.slug, lang);
   return (
     <a className="item" href={`/${encodeURIComponent(post.slug)}`}>
       <span className="thumb">
